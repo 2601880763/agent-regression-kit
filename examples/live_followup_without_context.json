@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "case_id": "followup_without_context",
+  "endpoint": "http://127.0.0.1:8085/ai/chat/stream",
+  "input": "查一下刚才搜索结果里第一家的详情，只查店铺详情。",
+  "expected_tools": [],
+  "business_checks": []
+}
