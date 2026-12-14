@@ -6,7 +6,7 @@
   "expected_tools": [
     {
       "name": "get_shop_vouchers",
-      "input_parameters": {"shopId": "9"}
+      "input_parameters": {"shopId": "5"}
     }
   ],
   "business_checks": [

@@ -75,8 +75,8 @@ def load_live_config(path):
         raise ValueError("endpoint必须是有效的HTTP或HTTPS地址")
 
     expected_tools = config.get("expected_tools")
-    if not isinstance(expected_tools, list) or not expected_tools:
-        raise ValueError("expected_tools必须是非空列表")
+    if not isinstance(expected_tools, list):
+        raise ValueError("expected_tools 必须是列表，预期不调用工具时填 []")
 
     for tool in expected_tools:
         if not isinstance(tool, dict):
