@@ -14,6 +14,7 @@ import argparse
 from urllib.parse import urlparse
 
 from .adapters import AgentCallError, execute_agent
+from .business_facts import TICKET_STATUSES, normalize_id, run_ticket_fact_check
 
 
 class NoJudgeModel(DeepEvalBaseLLM):
@@ -118,6 +119,19 @@ def load_live_config(path):
     if adapter not in {"spring_sse", "json_v1"}:
         raise ValueError("adapter必须是spring_sse或json_v1")
 
+    if "ticket_fact_check" in config:
+        spec = config["ticket_fact_check"]
+        if adapter != "spring_sse" or not isinstance(spec, dict):
+            raise ValueError("ticket_fact_check 需要使用 spring_sse 和对象配置")
+
+        ticket_id = spec.get("ticket_id")
+        if not isinstance(ticket_id, str) or normalize_id(ticket_id) is None:
+            raise ValueError("ticket_id 必须是完整工单编号字符串")
+
+        expected_status = spec.get("expected_status")
+        if not isinstance(expected_status, str) or expected_status not in TICKET_STATUSES:
+            raise ValueError("expected_status 必须是有效的工单状态")
+
     return config
 
 
@@ -194,6 +208,7 @@ def run_case(config_path, token=None):
         "status": "ERROR",
         "metric": None,
         "business_checks": [],
+        "ticket_fact_check": None,
         "error": None,
     }
 
@@ -216,7 +231,9 @@ def run_case(config_path, token=None):
             "adapter": config.get("adapter", "spring_sse"),
         }
 
-
+        fact_spec = config.get("ticket_fact_check")
+        if fact_spec is not None:
+            report["comparison_spec"]["ticket_fact_check"] = fact_spec
         adapter = config.get("adapter", "spring_sse")
 
         if adapter == "spring_sse":
@@ -332,6 +349,11 @@ def run_case(config_path, token=None):
             report["status"],
             *[item["status"] for item in business_results],
         ]
+
+        if fact_spec is not None:
+            fact_result = run_ticket_fact_check(config["endpoint"], token, fact_spec)
+            report["ticket_fact_check"] = fact_result
+            statuses.append(fact_result["status"])
 
         if "FAIL" in statuses:
             report["status"] = "FAIL"
