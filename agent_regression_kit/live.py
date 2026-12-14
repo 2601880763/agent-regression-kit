@@ -181,11 +181,11 @@ def check_tool_outcomes(checks, calls):
 
     return results
 
-def run_case(config_path, token=None):
+def run_case(config_path, token=None, *, conversation_id=None):
     config_path = Path(config_path).resolve()
 
     observed = {
-        "conversation_id": str(uuid4()),
+        "conversation_id": conversation_id or str(uuid4()),
         "request_started": False,
         "completed": False,
         "answer": "",
